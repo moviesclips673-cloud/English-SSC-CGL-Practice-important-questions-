@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idioms & Phrases Quiz - Rojgar Revision</title>
+    <style>
+        body {
+            font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            display: flex;
+            justify-content: center;
+        }
+        #quiz-container {
+            width: 100%;
+            max-width: 600px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 5px; }
+        h4 { text-align: center; color: #7f8c8d; margin-top: 0; }
+        .progress { font-weight: bold; margin-bottom: 15px; color: #2980b9; }
+        .question { font-size: 1.2rem; margin-bottom: 20px; font-weight: 600; line-height: 1.4; }
+        .options-container { display: flex; flex-direction: column; gap: 12px; }
+        .option {
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+        .option:active { background-color: #e8f4fd; }
+        .option.selected { border-color: #3498db; background-color: #ebf5fb; }
+        input[type="radio"] { margin-right: 15px; transform: scale(1.2); }
+        .btn-container { margin-top: 25px; text-align: center; }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+        .result-screen { text-align: center; }
+        .score { font-size: 2rem; color: #27ae60; margin: 20px 0; }
+        .review-item { text-align: left; border-bottom: 1px solid #eee; padding: 10px 0; font-size: 0.9rem; }
+        .review-q { font-weight: bold; }
+        .review-a { color: #27ae60; }
+        .telegram-link { display: inline-block; margin-top: 20px; color: #0088cc; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h2>Idioms & Phrases Quiz</h2>
+    <h4>By Rojgar Revision</h4>
+    <div id="quiz-content">
+        <div class="progress" id="progress">Question 1/100</div>
+        <div class="question" id="question-text">Loading question...</div>
+        <div class="options-container" id="options"></div>
+        <div class="btn-container">
+            <button id="next-btn" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+    </div>
+    <div id="result-container" style="display:none;" class="result-screen">
+        <h2>Quiz Completed!</h2>
+        <div class="score" id="final-score"></div>
+        <div id="review-section"></div>
+        <a href="https://t.me/rrvocabquiz" class="telegram-link">Join Telegram for More Quizzes</a>
+    </div>
+</div>
+
+<script>
+const data = [
+    {q: "A cakewalk", a: "An easy achievement / task"},
+    {q: "A fool's paradise", a: "Happiness based on not knowing potential trouble"},
+    {q: "A leopard can't change its spots", a: "Impossible for one to change one's character"},
+    {q: "A man of straw", a: "A weak or cowardly person"},
+    {q: "A wolf in sheep's clothing", a: "A dangerous person pretending to be harmless"},
+    {q: "Child's play", a: "Something that is very easy to do"},
+    {q: "Cool as a cucumber", a: "To be calm and composed"},
+    {q: "Cut corners", a: "To save money/time by skipping parts or doing poorly"},
+    {q: "Cut the mustard", a: "To perform well or to succeed"},
+    {q: "Draw a line", a: "To fix a limit or accept something up to a point"},
+    {q: "Feather one's own nest", a: "To profit dishonestly or make money improperly"},
+    {q: "Get a taste of your own medicine", a: "To be given the same bad treatment you gave others"},
+    {q: "Have bigger/other fish to fry", a: "To have more important work to attend to"},
+    {q: "Herculean task", a: "A very difficult task"},
+    {q: "Kick the bucket", a: "To die"},
+    {q: "Kill two birds with one stone", a: "Achieve two results with a single effort"},
+    {q: "Nip in the bud", a: "Stop something at the start before it develops"},
+    {q: "Selling like hot cakes", a: "To sell very quickly"},
+    {q: "Shed crocodile tears", a: "To pretend to be sympathetic or show false grief"},
+    {q: "Take the bull by the horns", a: "Handle difficulties or dangerous situations directly"},
+    {q: "The last straw", a: "Final problem in a series that makes it unbearable"},
+    {q: "To call a spade a spade", a: "To be frank and say the truth even if unpleasant"},
+    {q: "To keep an eye on", a: "To watch someone or something carefully"},
+    {q: "A bird in the hand is worth two in the bush", a: "Having something certain is better than a possibility"},
+    {q: "A bone of contention", a: "A cause of dispute or point of argument"},
+    {q: "A green horn", a: "An inexperienced man"},
+    {q: "A mare's nest", a: "A difficult situation or a false invention"},
+    {q: "Actions speak louder than words", a: "What you do is more important than what you say"},
+    {q: "All and sundry", a: "Everybody without distinction"},
+    {q: "At a snail's pace", a: "To do something very slowly"},
+    {q: "At daggers drawn", a: "To be bitterly hostile"},
+    {q: "Backseat driver", a: "Person offering unsolicited advice/interference"},
+    {q: "Blaze a trail", a: "Lead the way as a pioneer or initiate new things"},
+    {q: "Break a leg", a: "To wish someone good luck"},
+    {q: "Cut to the chase", a: "Come to the point or talk about important aspects"},
+    {q: "Eats like a horse", a: "To eat a lot of food"},
+    {q: "Eye wash", a: "A deception or a pretence"},
+    {q: "Have a chip on one's shoulder", a: "Upset for past events or nursing a grudge"},
+    {q: "Hobson's choice", a: "No real choice at all"},
+    {q: "In seventh heaven", a: "To be extremely happy or in delight"},
+    {q: "In the long run", a: "Eventually or after a long period of time"},
+    {q: "It's Greek to me", a: "Something that is completely incomprehensible"},
+    {q: "Jump the gun", a: "To start something too soon or act hastily"},
+    {q: "Let sleeping dogs lie", a: "Not bringing up old issues to avoid trouble"},
+    {q: "Live from hand to mouth", a: "To have just enough money to live on"},
+    {q: "Make no bones about", a: "To not have any hesitation / state clearly"},
+    {q: "On tenterhooks", a: "To be in a state of suspense and anxiety"},
+    {q: "Play it by ear", a: "To do something without preparation / improvise"},
+    {q: "Pour/Throw cold water", a: "To discourage someone by showing indifference"},
+    {q: "To burn one's fingers", a: "Suffer unpleasant consequences of own actions"},
+    {q: "To cry wolf", a: "To raise a false alarm"},
+    {q: "To go/run around in circles", a: "Waste time/energy without achieving much"},
+    {q: "To keep the wolf away from the door", a: "To keep off starvation"},
+    {q: "To make up one's mind", a: "To decide firmly what to do"},
+    {q: "To put a spoke in one's wheel", a: "Put a difficulty in the way of progress"},
+    {q: "To take to task", a: "To be punished, rebuked or scolded officially"},
+    {q: "To turn over a new leaf", a: "Change behaviour for the better or begin again"},
+    {q: "A close-fisted person", a: "A miser"},
+    {q: "A sea change", a: "A profound or notable transformation"},
+    {q: "A wet blanket", a: "Person who discourages enjoyment"},
+    {q: "Above board", a: "To be honest and frank without secrets"},
+    {q: "Achilles' heel", a: "A weakness or a vulnerable point"},
+    {q: "Against the clock", a: "Work very fast to complete within a deadline"},
+    {q: "Be in the red", a: "To be in a loss or debt"},
+    {q: "Bed of roses", a: "A pleasant situation or enjoyable state"},
+    {q: "Birds of the same feather", a: "Persons of the same character or interests"},
+    {q: "Bite the dust", a: "To suffer a defeat or to die"},
+    {q: "Carry the day", a: "To win a victory"},
+    {q: "Catch a tartar", a: "Deal with someone unexpectedly troublesome/powerful"},
+    {q: "Cross that bridge when you come to it", a: "Deal with something only when necessary"},
+    {q: "Cross your fingers", a: "To hope for good luck"},
+    {q: "Cry for the moon", a: "Make an impractical or unattainable request"},
+    {q: "Don't judge a book by its cover", a: "Don't judge primarily by appearance"},
+    {q: "Donkey's years", a: "A very long time"},
+    {q: "Easier said than done", a: "Not as easy as it appears to be"},
+    {q: "Fall flat", a: "To fail to produce intended effect"},
+    {q: "Feather in one's cap", a: "An accomplishment to be proud of"},
+    {q: "Forty winks", a: "A short nap during the day"},
+    {q: "From rags to riches", a: "Becoming very wealthy after being very poor"},
+    {q: "Get on somebody's nerves", a: "To be an irritant or annoy someone"},
+    {q: "Give a piece of one's mind", a: "To rebuke someone strongly"},
+    {q: "Go down like a lead balloon", a: "To be received badly by an audience"},
+    {q: "Go to the dogs", a: "To be ruined or deteriorate shockingly"},
+    {q: "Green thumb", a: "To have a natural interest in gardening"},
+    {q: "Hue and cry", a: "A noisy expression of anger or loud clamour"},
+    {q: "Ill at ease", a: "To feel uncomfortable or worried"},
+    {q: "Learn/Know the ropes", a: "Learn to do a task properly"},
+    {q: "Lend me your ear", a: "Ask for someone's full attention"},
+    {q: "Lose your marbles", a: "To become mentally deficient or insane"},
+    {q: "On thin ice", a: "In a precarious or risky situation"},
+    {q: "A piece of cake", a: "Something very easy"},
+    {q: "Barking up the wrong tree", a: "Looking in the wrong place / accusing wrong person"},
+    {q: "Back to square one", a: "Having to start all over again"},
+    {q: "Beating around the bush", a: "Avoiding the main topic"},
+    {q: "Bite off more than you can chew", a: "Take on a task that is way too big"},
+    {q: "Blessing in disguise", a: "A good thing that seemed bad at first"},
+    {q: "Burn the midnight oil", a: "To work late into the night"},
+    {q: "Call it a day", a: "Stop working on something"},
+    {q: "Cold feet", a: "Loss of courage or confidence"},
+    {q: "In a nutshell", a: "Briefly and concisely"}
+];
+
+let currentQ = 0;
+let score = 0;
+let userAnswers = [];
+
+function loadQuestion() {
+    const qData = data[currentQ];
+    document.getElementById('progress').innerText = `Question ${currentQ + 1}/100`;
+    document.getElementById('question-text').innerText = `What is the meaning of: "${qData.q}"?`;
+    
+    // Create options
+    let options = [qData.a];
+    while(options.length < 4) {
+        let rand = data[Math.floor(Math.random() * data.length)].a;
+        if(!options.includes(rand)) options.push(rand);
+    }
+    options.sort(() => Math.random() - 0.5);
+
+    const container = document.getElementById('options');
+    container.innerHTML = '';
+    options.forEach((opt, index) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.innerHTML = `<input type="radio" name="opt" id="o${index}" value="${opt.replace(/"/g, '&quot;')}"> <label for="o${index}">${opt}</label>`;
+        div.onclick = () => {
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            div.classList.add('selected');
+            div.querySelector('input').checked = true;
+            document.getElementById('next-btn').disabled = false;
+        };
+        container.appendChild(div);
+    });
+    document.getElementById('next-btn').disabled = true;
+}
+
+function nextQuestion() {
+    const selected = document.querySelector('input[name="opt"]:checked').value;
+    userAnswers.push({q: data[currentQ].q, correct: data[currentQ].a, user: selected});
+    
+    if(selected === data[currentQ].a) score++;
+
+    currentQ++;
+    if(currentQ < data.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    document.getElementById('quiz-content').style.display = 'none';
+    document.getElementById('result-container').style.display = 'block';
+    document.getElementById('final-score').innerText = `Your Score: ${score} / ${data.length}`;
+    
+    const review = document.getElementById('review-section');
+    review.innerHTML = '<h3>Review (Last 5 Questions):</h3>';
+    // Show last 5 for brevity, or change to userAnswers.forEach for all
+    userAnswers.slice(-5).forEach(item => {
+        review.innerHTML += `
+            <div class="review-item">
+                <div class="review-q">${item.q}</div>
+                <div>Your answer: <span style="color:${item.user === item.correct ? 'green' : 'red'}">${item.user}</span></div>
+                <div class="review-a">Correct: ${item.correct}</div>
+            </div>`;
+    });
+}
+
+// Initialize
+loadQuestion();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idioms & Phrases Quiz</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --error-color: #e74c3c;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #quiz-container {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 { color: var(--primary-color); margin-bottom: 5px; font-size: 24px; }
+        h2 { color: var(--secondary-color); margin-top: 0; font-size: 18px; font-weight: 400; }
+
+        .progress {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        .question-box {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 2px solid #ddd;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s;
+            text-align: left;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            border-color: var(--secondary-color);
+            background-color: #f0f8ff;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda !important;
+            border-color: var(--success-color) !important;
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da !important;
+            border-color: var(--error-color) !important;
+            color: #721c24;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        button.action-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+        }
+
+        button.action-btn:hover { background-color: #1a252f; }
+
+        /* Results & Review Styles */
+        .result-screen, .review-screen { display: none; }
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .stat-value { font-size: 24px; font-weight: bold; display: block; }
+
+        .review-item {
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+
+        .review-q { font-weight: bold; margin-bottom: 5px; }
+        .review-a { font-size: 15px; }
+
+        .telegram-link {
+            display: block;
+            margin-top: 25px;
+            color: #0088cc;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 20px; }
+            .question-box { font-size: 18px; }
+            .option-btn { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="quiz-header">
+        <h1>Idioms & Phrase (1 to 50)</h1>
+        <h2>Quiz By Rojgar Revision</h2>
+    </div>
+
+    <div id="question-screen">
+        <div class="progress" id="progress">Question 1 of 50</div>
+        <div class="question-box" id="question-text">Loading question...</div>
+        <div class="options-container" id="options"></div>
+        <div class="controls">
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()">Next Question</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <h2 style="color: var(--primary-color)">Quiz Completed!</h2>
+        <div class="stat-grid">
+            <div class="stat-item">Total<span class="stat-value" id="res-total">50</span></div>
+            <div class="stat-item">Correct<span class="stat-value" id="res-correct" style="color: var(--success-color)">0</span></div>
+            <div class="stat-item">Wrong<span class="stat-value" id="res-wrong" style="color: var(--error-color)">0</span></div>
+            <div class="stat-item">Score<span class="stat-value" id="res-score">0/50</span></div>
+        </div>
+        <h3 id="res-percent" style="margin-bottom: 20px;">Percentage: 0%</h3>
+        <button class="action-btn" style="display: inline-block;" onclick="showReview()">Review Answers</button>
+        <a href="https://t.me/rrvocabquiz" class="telegram-link" target="_blank">Join Telegram For More Quiz</a>
+    </div>
+
+    <div id="review-screen" class="review-screen">
+        <h3>Review Answers</h3>
+        <div id="review-list"></div>
+        <button class="action-btn" style="display: inline-block; margin-top: 20px;" onclick="location.reload()">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+/**
+ * DATA ARRAY
+ * Contains all 50 Idioms and Phrases
+ */
+const quizData = [
+    { q: "A bad patch", a: "A period of difficulty" },
+    { q: "A beast of burden", a: "An animal that carries luggage" },
+    { q: "A bee hive", a: "A busy place" },
+    { q: "A big draw", a: "Huge attraction" },
+    { q: "A bird in the hand is worth two in the bush", a: "Having something for certain is better than the possibility of getting something better" },
+    { q: "A bird’s eye view", a: "A general view from above or a comprehensive idea" },
+    { q: "A bite at the cherry", a: "An attempt or opportunity to do something" },
+    { q: "A Blessing/boon in disguise", a: "An apparent misfortune that eventually has good results" },
+    { q: "A blue-eyed boy", a: "One who is favourite" },
+    { q: "A bolt from the blue", a: "Something unexpected and unpleasant or a sudden calamity" },
+    { q: "A bone of contention", a: "Cause of dispute or point of an argument" },
+    { q: "A bull in a China shop", a: "A clumsy person in a delicate situation" },
+    { q: "A bull market", a: "A period of rising prices in the stock market" },
+    { q: "A cakewalk", a: "An easy achievement or task" },
+    { q: "A can of worms", a: "A complicated situation or problem" },
+    { q: "A carrot and stick approach", a: "Rewards and punishments that influence someone's behavior" },
+    { q: "A change of heart", a: "A change in one's opinion or feelings" },
+    { q: "A clean slate", a: "Situation in which you can start again" },
+    { q: "A closed book", a: "A mystery" },
+    { q: "A close-fisted person", a: "A miser" },
+    { q: "A cog in the machine", a: "Very small part of a big organisation" },
+    { q: "A cold fish", a: "Someone who seems unfriendly and does not share his feelings" },
+    { q: "A cuckoo in the nest", a: "An unwelcome intruder" },
+    { q: "A cut above something", a: "Superior to" },
+    { q: "A damp squib", a: "A disappointing result or an event much less impressive than expected" },
+    { q: "A damsel in distress", a: "A helpless woman" },
+    { q: "A dark horse", a: "An unexpected winner or a competitor of unknown capabilities" },
+    { q: "A dead letter", a: "A law or agreement that is no longer enforced or followed" },
+    { q: "A dead loss", a: "Completely useless" },
+    { q: "A diamond in the rough", a: "Someone with potential or talent but lacking training or polish" },
+    { q: "A dime a dozen", a: "Very common and of no particular value" },
+    { q: "A dog’s breakfast", a: "A total mess" },
+    { q: "A dog’s life", a: "A miserable existence" },
+    { q: "A drop in a bucket/ocean", a: "A very small part of something big or a quantity too small to make an impact" },
+    { q: "A dry run", a: "Rehearsal of an event or a practice session" },
+    { q: "A fine state of affairs", a: "An unpleasant situation" },
+    { q: "A fire in someone’s belly", a: "One who is energetic and enthusiastic about something" },
+    { q: "A fish out of water", a: "An uncomfortable, unfamiliar, or unsuitable position or situation" },
+    { q: "A fly on the wall", a: "An unperceived observer" },
+    { q: "A flying visit", a: "A very short visit" },
+    { q: "A fool’s paradise", a: "A state of happiness based on a person's not knowing about potential trouble" },
+    { q: "A gentleman at large", a: "A man without a job" },
+    { q: "A golden mean", a: "Middle course between two extremes" },
+    { q: "A Good Samaritan", a: "A helpful person" },
+    { q: "A green horn", a: "An inexperienced man" },
+    { q: "A grey area", a: "An area where things aren't clearly defined or an unclear situation" },
+    { q: "A hair in the butter", a: "A challenging situation" },
+    { q: "A hair's breadth", a: "Telling about the smallest possible amount or degree of something" },
+    { q: "A hairbreadth escape", a: "A narrow escape or narrow margin" },
+    { q: "A hard nut to crack", a: "A difficult task, tough challenge, or an inflexible person" }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let userAnswers = [];
+
+/**
+ * Initialize Quiz
+ */
+function loadQuestion() {
+    const qData = quizData[currentQuestion];
+    document.getElementById("progress").innerText = `Question ${currentQuestion + 1} of ${quizData.length}`;
+    document.getElementById("question-text").innerText = `What does "${qData.q}" mean?`;
+    document.getElementById("next-btn").style.display = "none";
+    
+    // Generate Options
+    const optionsContainer = document.getElementById("options");
+    optionsContainer.innerHTML = "";
+    
+    // Mix current answer with 3 random answers
+    let options = [qData.a];
+    while(options.length < 4) {
+        let rand = quizData[Math.floor(Math.random() * quizData.length)].a;
+        if(!options.includes(rand)) options.push(rand);
+    }
+    options.sort(() => Math.random() - 0.5);
+
+    options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.classList.add("option-btn");
+        btn.innerText = opt;
+        btn.onclick = () => selectAnswer(btn, opt);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+/**
+ * Handle Selection
+ */
+function selectAnswer(btn, selected) {
+    const correct = quizData[currentQuestion].a;
+    const allBtns = document.querySelectorAll(".option-btn");
+    
+    // Save user answer
+    userAnswers.push({
+        question: quizData[currentQuestion].q,
+        selected: selected,
+        correct: correct
+    });
+
+    if(selected === correct) {
+        btn.classList.add("correct");
+        score++;
+    } else {
+        btn.classList.add("wrong");
+        // Show correct answer
+        allBtns.forEach(b => {
+            if(b.innerText === correct) b.classList.add("correct");
+        });
+    }
+
+    // Disable all buttons
+    allBtns.forEach(b => b.disabled = true);
+    document.getElementById("next-btn").style.display = "block";
+}
+
+/**
+ * Navigation
+ */
+function nextQuestion() {
+    currentQuestion++;
+    if(currentQuestion < quizData.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+/**
+ * Results Logic
+ */
+function showResults() {
+    document.getElementById("question-screen").style.display = "none";
+    document.getElementById("result-screen").style.display = "block";
+    
+    document.getElementById("res-total").innerText = quizData.length;
+    document.getElementById("res-correct").innerText = score;
+    document.getElementById("res-wrong").innerText = quizData.length - score;
+    document.getElementById("res-score").innerText = `${score} / ${quizData.length}`;
+    
+    let percent = (score / quizData.length) * 100;
+    document.getElementById("res-percent").innerText = `Percentage: ${percent.toFixed(1)}%`;
+}
+
+/**
+ * Review Logic
+ */
+function showReview() {
+    document.getElementById("result-screen").style.display = "none";
+    document.getElementById("review-screen").style.display = "block";
+    
+    const list = document.getElementById("review-list");
+    list.innerHTML = "";
+
+    userAnswers.forEach((ans, index) => {
+        const item = document.createElement("div");
+        item.classList.add("review-item");
+        
+        const isCorrect = ans.selected === ans.correct;
+        
+        item.innerHTML = `
+            <div class="review-q">${index + 1}. ${ans.question}</div>
+            <div class="review-a">
+                Your Answer: <span style="color: ${isCorrect ? 'green' : 'red'}">${ans.selected}</span><br>
+                ${!isCorrect ? `Correct Answer: <span style="color: green">${ans.correct}</span>` : ''}
+            </div>
+        `;
+        list.appendChild(item);
+    });
+}
+
+// Start Quiz on Load
+loadQuestion();
+</script>
+
+</body>
+</html>
